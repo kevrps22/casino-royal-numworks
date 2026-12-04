@@ -1,0 +1,9 @@
+build/
+output/*.o
+tools/node_modules/
+tools/package.json
+tools/package-lock.json
+local.mk
+# simulateur Upsilon : dépend d'une installation locale
+tools/emulateur.sh
+sim/upsilon/
