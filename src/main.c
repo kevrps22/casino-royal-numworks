@@ -4,12 +4,14 @@
 const char eadk_app_name[] __attribute__((section(".rodata.eadk_app_name"))) = "Casino";
 const uint32_t eadk_api_level __attribute__((section(".rodata.eadk_api_level"))) = 0;
 
-#define NGAMES 16
+#define NGAMES 17
+#define NPAGES ((NGAMES + 7) / 8)
 static const game_t *const GAMES[NGAMES] = {
     &game_crash, &game_roulette, &game_blackjack, &game_slots,
     &game_mines, &game_plinko,   &game_poker,     &game_hilo,
     &game_wheel, &game_dice,     &game_coin,      &game_horses,
-    &game_keno,  &game_scratch,  &game_baccarat,  &game_tower};
+    &game_keno,  &game_scratch,  &game_baccarat,  &game_tower,
+    &game_funky};
 static const game_t *current; /* NULL = menu */
 static int sel, curtain, intro = 75;
 
@@ -119,10 +121,20 @@ static void icon(int i, int x, int y) {
       chip(x + 9, y + 5, 11, RED);
       chip(x, y - 8, 11, GREEN);
       break;
-    default: /* tour */
+    case 15: /* tour */
       for (int k = 0; k < 4; k++)
         for (int j = 0; j < 3; j++)
           rrect(x - 17 + j * 12, y + 10 - k * 9, 10, 7, 2, j == (k % 3) ? GOLD : RGB(120, 90, 160));
+      break;
+    default: /* boule disco */
+      glow(x, y, 26, hue((int)ticks * 12), 120);
+      line(x, y - 22, x, y - 14, GREY, 1);
+      disc(x, y, 14, RGB(150, 150, 170));
+      for (int j = -12; j < 12; j += 4)
+        for (int i = -12; i < 12; i += 4)
+          if (i * i + j * j < 140)
+            rect(x + i, y + j, 3, 3, mix(RGB(90, 90, 120), WHITE, ((i + j + (int)ticks / 3) * 37) & 255));
+      disc(x - 5, y - 5, 2, WHITE);
       break;
   }
 }
@@ -147,13 +159,14 @@ static void marquee(int y) {
 static void menu_draw(void) {
   static const char *const SHORT[NGAMES] = {"Fusée", "Roulette", "Blackjack", "Slots",
       "Mines", "Plinko", "Poker", "+ ou -", "Roue", "Dés", "Pièce", "Courses",
-      "Keno", "Grattage", "Baccarat", "Tour"};
+      "Keno", "Grattage", "Baccarat", "Tour", "Funky"};
   static const char *const DESC[NGAMES] = {
       "Encaisse avant le BOUM !", "Roulette européenne", "Approche 21 sans dépasser",
       "Aligne 3 symboles", "Évite les bombes", "Lâche les billes", "Vidéo poker",
       "Devine la carte suivante", "Tourne et croise les doigts", "Sous, sur ou pile 7 ?",
       "Pile ou face, quitte ou double", "Parie sur un cheval", "Choisis tes numéros",
-      "Trouve 3 symboles identiques", "Joueur, banque ou égalité", "Grimpe étage par étage"};
+      "Trouve 3 symboles identiques", "Joueur, banque ou égalité", "Grimpe étage par étage",
+      "Roue disco et bonus géants"};
   backdrop();
   marquee(3);
   const char *title = "CASINO ROYAL";
@@ -164,6 +177,7 @@ static void menu_draw(void) {
   int page = sel / 8;
   for (int k = 0; k < 8; k++) {
     int i = page * 8 + k;
+    if (i >= NGAMES) continue;
     int x = 4 + (k % 4) * 79, y = 53 + (k / 4) * 74;
     bool s = i == sel;
     if (!gfx_visible(y - 8, 82)) continue;
@@ -184,8 +198,8 @@ static void menu_draw(void) {
   rrect(26, 199, 268, 15, 7, BLACK);
   text_c(160, 200, DESC[sel], &font_small, GOLD);
   if (page) triangle(8, 206, 16, 201, 16, 211, WHITE);
-  else triangle(312, 206, 304, 201, 304, 211, WHITE);
-  for (int p = 0; p < 2; p++) disc(152 + p * 16, 219, p == page ? 3 : 2, p == page ? GOLD : GREY);
+  if (page < NPAGES - 1) triangle(312, 206, 304, 201, 304, 211, WHITE);
+  for (int p = 0; p < NPAGES; p++) disc(160 - (NPAGES - 1) * 8 + p * 16, 219, p == page ? 3 : 2, p == page ? GOLD : GREY);
   char buf[32];
   s_int(s_str(buf, "Solde : "), shown_balance);
   rect(0, 225, SW, 15, BLACK);
@@ -205,7 +219,7 @@ static void intro_draw(void) {
   text_gold(160, 104 + drop, "ROYAL", &font_huge);
   for (int k = 0; k < 5; k++)
     chip(60 + k * 50, 172 + isin(t * 24 + k * 200) * 8 / 1024, 15, hue(k * 150));
-  if (t > 25) text_sh(160, 205, "16 jeux - jetons fictifs", &font_small, WHITE);
+  if (t > 25) text_sh(160, 205, "17 jeux - jetons fictifs", &font_small, WHITE);
   fx_draw();
 }
 
@@ -217,7 +231,10 @@ static void menu_update(void) {
   }
   if (hit(eadk_key_left)) sel = (sel + NGAMES - 1) % NGAMES;
   if (hit(eadk_key_right)) sel = (sel + 1) % NGAMES;
-  if (hit(eadk_key_up) || hit(eadk_key_down)) sel = sel / 8 * 8 + (sel % 8 + 4) % 8;
+  if (hit(eadk_key_up) || hit(eadk_key_down)) {
+    int n = sel / 8 * 8 + (sel % 8 + 4) % 8;
+    if (n < NGAMES) sel = n;
+  }
   if (hit_ok()) {
     current = GAMES[sel];
     curtain = 12;

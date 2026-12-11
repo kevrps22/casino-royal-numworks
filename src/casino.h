@@ -17,7 +17,7 @@ typedef struct {
 extern const game_t game_crash, game_roulette, game_blackjack, game_slots,
     game_mines, game_plinko, game_poker, game_hilo,
     game_wheel, game_dice, game_coin, game_horses,
-    game_keno, game_scratch, game_baccarat, game_tower;
+    game_keno, game_scratch, game_baccarat, game_tower, game_funky;
 
 /* --- état global --- */
 extern int32_t balance, shown_balance;

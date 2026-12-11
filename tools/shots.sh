@@ -24,6 +24,7 @@ run "$(open 12) OK R OK R OK D OK EXE W140 S:13-keno"
 run "$(open 13) OK W5 OK R OK W30 S:14a-scratch EXE W50 S:14b-scratch"
 run "$(open 14) OK W120 S:15-baccarat"
 run "$(open 15) OK W5 OK W20 OK W30 S:16-tower"
+run "$(open 16) S:17a-funky OK D OK D D OK D OK EXE W60 S:17b-funky W100 S:17c-funky"
 python3 - <<'PY'
 import glob
 from PIL import Image
@@ -35,7 +36,7 @@ def sheet(files, cols, out):
         s.paste(Image.open(p), (i % cols * 328 + 4, i // cols * 248 + 4))
     s.save(out)
 sheet(f, 4, "build/shots/planche.png")
-want = ["00b", "00c", "01b", "02b", "03-", "04-", "05-", "06-", "07-", "08-", "09a", "10-", "11b", "12b", "13-", "14a", "15-", "16-"]
+want = ["00b", "00c", "01b", "02b", "03-", "04-", "05-", "06-", "07-", "08-", "09a", "10-", "11b", "12b", "13-", "14a", "15-", "16-", "17a"]
 sheet([p for w in want for p in f if p.split("/")[-1].startswith(w)], 3, "docs/apercu.png")
 print(len(f), "captures")
 PY
