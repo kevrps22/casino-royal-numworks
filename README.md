@@ -25,7 +25,7 @@ Fichier prêt à installer : [`output/casino.nwa`](output/casino.nwa).
 | Grattage | 3 symboles identiques, jusqu'à x200 | flèches, OK : gratter, EXE : tout |
 | Baccarat | joueur, banque ou égalité | gauche/droite, OK |
 | La tour | 8 étages, un piège par étage | gauche/droite, OK : monter, EXE : encaisser |
-| Funky Disco | roue de 32 cases inspirée de Funky Time : 1, lettres, bonus Bar, Disco et VIP | haut/bas : case, OK : jeton, EXE : lancer |
+| Funky Disco | roue de 64 cases inspirée de Funky Time : 1, lettres PLAY FUNK TIME, bonus Bar, Stayin' Alive, Disco et VIP Disco | flèches : case, OK : jeton, EXE : lancer |
 
 La mise se change avec +/− (et haut/bas quand les flèches sont libres). Retour revient au menu,
 Home quitte. On démarre avec 1000 jetons ; sous 5 jetons la banque en redonne 1000.
